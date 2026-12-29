@@ -1,0 +1,1 @@
+{"buildCommand":"npm run build","outputDirectory":"public","framework":null,"functions":{"api/simulate.js":{"maxDuration":10}}}

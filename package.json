@@ -1,0 +1,1 @@
+{"name":"payflow-lab","version":"1.0.0","private":true,"type":"module","description":"Independent fintech payment reliability sandbox using synthetic transactions","scripts":{"dev":"node server.js","start":"node server.js","test":"node --test","build":"node scripts/check.js"},"engines":{"node":">=20"},"license":"MIT"}

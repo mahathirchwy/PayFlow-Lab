@@ -1,0 +1,1 @@
+import {access} from 'node:fs/promises';for(const file of ['public/index.html','public/style.css','public/app.js','api/simulate.js'])await access(file);console.log('Source and static entrypoints verified.');
