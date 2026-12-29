@@ -14,6 +14,8 @@ Open http://localhost:3000. The dashboard runs a sample suite on a fresh browser
 
 Simulation history is persisted only in versioned browser `localStorage` (`payflow-lab.history.v1`). It survives refreshes in that browser profile, but it is not a production database, is not shared between browsers or users, and can be reset from the dashboard. Corrupt or incompatible local data is discarded safely and replaced with a new empty history.
 
+The Regression workspace stores custom scenarios and suites in `payflow-lab.regression.v1`, runs them through the same synthetic API, and compares baseline/candidate labels by scenario key. These labels are engineering metadata only: the platform does not load, execute, inspect or certify actual software versions. Regression reports are downloadable JSON/CSV summaries of synthetic simulation results.
+
 ## What the simulator tests
 
 | Scenario | Behavior | Expected result (default configuration) |
