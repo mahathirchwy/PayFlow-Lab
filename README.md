@@ -10,7 +10,9 @@ Requires Node.js 20+ (22 recommended). No third-party packages, credentials or d
 npm start
 ```
 
-Open http://localhost:3000. The dashboard runs a sample suite when loaded. Configure a new scenario, inspect a transaction, replay its webhook, or export the current results as JSON. Use `npm test` to run the automated engine and HTTP integration tests, and `npm run build` to validate the static entrypoints.
+Open http://localhost:3000. The dashboard runs a sample suite on a fresh browser-local history. Configure a new scenario, inspect a transaction, replay its webhook, search/filter history, compare runs, or export JSON/CSV reports. Use `npm test` to run the automated engine and HTTP integration tests, and `npm run build` to validate the static entrypoints.
+
+Simulation history is persisted only in versioned browser `localStorage` (`payflow-lab.history.v1`). It survives refreshes in that browser profile, but it is not a production database, is not shared between browsers or users, and can be reset from the dashboard. Corrupt or incompatible local data is discarded safely and replaced with a new empty history.
 
 ## What the simulator tests
 
