@@ -4,11 +4,16 @@ import {readFile} from 'node:fs/promises';
 
 test('frontend keeps credit classification and history rendering paths wired',async()=>{
   const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
-  assert.match(app,/const credit=isCredit;/);
-  assert.ok(app.indexOf(',isCredit=r=>')<app.indexOf('const credit=isCredit;'));
-  assert.ok(app.indexOf('const credit=isCredit;')<app.indexOf('render();execute(\'suite\')'));
+  assert.match(app,/const credit=r=>r\?\.kind==='credit_lifecycle';/);
+  assert.ok(app.indexOf('const credit=r=>')<app.indexOf(',isCredit=r=>'));
+  assert.ok(app.indexOf('const credit=r=>')<app.indexOf('render();execute(\'suite\')'));
+  assert.doesNotMatch(app,/const isCredit=isCredit\(run\)/);
   assert.match(app,/function runRow\(run\).*__payflowIsCredit\(run\)/s);
   assert.match(app,/filterHistory\(runs,activeFilters\(\)\)/);
+  assert.match(app,/function renderDetail\(\)/);
+  assert.match(app,/run\.checks\.map/);
+  assert.match(app,/run\.events\.map/);
+  assert.match(app,/ledger\(run\)/);
   assert.doesNotMatch(app,/function runRow\(run\).*credit is not a function/s);
 });
 

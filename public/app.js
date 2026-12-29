@@ -1,11 +1,11 @@
 import {HISTORY_STORAGE_KEY,serializeHistory,parseHistory,filterHistory,buildHistoryReport,historyToCsv} from './history.js';
 import './regression-ui.js';
+const credit=r=>r?.kind==='credit_lifecycle';
 let isCreditRun;
 let allowAutoSuite=true;
 const scenarios=[['success','Successful repayment','A normal repayment settles and delivers its webhook.'],['insufficient','Insufficient funds','A balance below the payment amount forces a decline; no funds are moved.'],['timeout','Transient bank timeout','One simulated pre-processing timeout is followed by a retry.'],['exhausted','Persistent bank outage','All attempts time out until the retry budget is exhausted.'],['duplicate','Duplicate request','The same idempotency key is submitted twice; funds should move only once.'],['webhook','Webhook delivery failure','The payment settles, but a failed notification enters the dead-letter queue.'],['mismatch','Settlement mismatch','The bank report includes a deliberate $2.50 discrepancy for detection.'],['processed_timeout','Processed payment timeout','The bank processes the debit but times out its response; idempotency prevents a second charge.'],['webhook_ordering','Duplicate and out-of-order webhooks','Repeated and late webhook deliveries are ignored without changing payment state or the ledger.'],['retry_exhausted','Retry exhaustion with backoff','A persistent outage exhausts exponential retry backoff and moves no funds.']];
 const $=id=>document.getElementById(id),money=v=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(v/100),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),badge=(s,c='')=>`<span class="state ${c}">${safe(s)}</span>`,isCredit=r=>r?.kind==='credit_lifecycle';let runs=[],selected=null,comparisonIds=[],busy=false,toastTimer;
-const credit=isCredit;
-window.__payflowIsCredit=isCredit;
+window.__payflowIsCredit=credit;
 function toast(message){$('toast').hidden=false;$('toast').textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4000)}
 function persist(){try{localStorage.setItem(HISTORY_STORAGE_KEY,serializeHistory(runs));return true}catch{return false}}
 function restore(){try{const raw=localStorage.getItem(HISTORY_STORAGE_KEY),result=parseHistory(raw);if(!result.ok){localStorage.removeItem(HISTORY_STORAGE_KEY);return result.reason}runs=result.runs;return null}catch{return runs=[];}}
