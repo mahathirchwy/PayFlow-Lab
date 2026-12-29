@@ -23,8 +23,11 @@ Open http://localhost:3000. The dashboard runs a sample suite when loaded. Confi
 | Duplicate request | Submit the same idempotency key twice to the payment processor | One debit and a single journal |
 | Webhook delivery failure | Simulate HTTP 503 from the consumer | Settled; notification replayable |
 | Settlement mismatch | Report a deliberately incorrect bank amount | Settled; reconciliation issue flagged |
+| Processed payment timeout | Bank processes before its response times out; retry reuses the idempotency key | One debit; settled |
+| Duplicate and out-of-order webhooks | Replay duplicate and late event sequences | Settled; duplicates ignored |
+| Retry exhaustion with backoff | Exhaust a persistent outage using exponential retry delays | Failed; no journal |
 
-The dashboard distinguishes expected terminal payment states from assertion failures. A decline can therefore be a clean test result. The webhook and settlement mismatch scenarios intentionally start with detected issues. All amounts use integer cents, while the event log uses a virtual clock to avoid real retry delays.
+The dashboard distinguishes expected scenario failures from actual system defects. A decline, deliberate mismatch or failed webhook can therefore be an expected test result rather than a defect. Webhook failures enter a synthetic dead-letter queue and can be manually replayed. All amounts use integer cents, while the event log uses a virtual clock to model exponential retry backoff without real delays.
 
 ## Architecture
 
@@ -43,7 +46,7 @@ curl -X POST http://localhost:3000/api/simulate \
   -d '{"action":"run","input":{"scenario":"timeout","amountCents":12500,"balanceCents":50000,"maxRetries":2}}'
 ```
 
-Actions are `run`, `suite` (runs all seven scenarios) and `replay` (accepts a synthetic result object and returns its updated event trace). Inputs are validated integer cents, known scenario IDs and retry counts from 0 to 5.
+Actions are `run`, `suite` (runs all ten payment scenarios), `credit`, and `replay` (accepts a synthetic result object and returns its updated event trace). Inputs are validated integer cents, known scenario IDs and retry counts from 0 to 5. The `replay` action is the manual dead-letter replay control for failed synthetic webhook events.
 
 ### Deploy on Vercel
 
