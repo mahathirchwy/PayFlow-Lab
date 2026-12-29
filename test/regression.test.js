@@ -48,6 +48,13 @@ test('regression comparison identifies resolved defects and missing/new cases',(
   assert.equal(changed.comparisons[0].missingFromCandidate,true);
 });
 
+test('missing candidate results are not counted as resolved defects',()=>{
+  const base={regressionKey:'missing',scenarioName:'Missing',status:'failed',passed:false,hasSystemDefect:true,checks:[{name:'Invariant',passed:false}]};
+  const report=compareRegressionResults([base],[]);
+  assert.equal(report.resolvedDefects,0);
+  assert.equal(report.comparisons[0].missingFromCandidate,true);
+});
+
 test('regression report exports stable CSV columns',()=>{
   const report=compareRegressionResults([runScenario({scenario:'success'})],[runScenario({scenario:'success'})]);
   const csv=regressionReportToCsv(report);

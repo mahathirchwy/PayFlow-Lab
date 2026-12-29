@@ -7,7 +7,7 @@ export const server=http.createServer(async(req,res)=>{
     const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>512000){res.writeHead(413);return res.end();}chunks.push(chunk);}
     try{const output=handleAction(JSON.parse(Buffer.concat(chunks).toString()));res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify(output));}catch(e){res.writeHead(400,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:e.message}));}
   }
-  const f=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));if(!f.startsWith(root)){res.writeHead(403);return res.end();}
+  const f=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));const relative=path.relative(root,f);if(relative.startsWith('..')||path.isAbsolute(relative)){res.writeHead(403);return res.end();}
   try{const data=await readFile(f);res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}
   }catch{res.writeHead(500);res.end('Server error');}
 });
