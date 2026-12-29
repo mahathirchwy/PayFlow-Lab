@@ -8,7 +8,8 @@ test('frontend keeps credit classification and history rendering paths wired',as
   assert.ok(app.indexOf('const credit=r=>')<app.indexOf(',isCredit=r=>'));
   assert.ok(app.indexOf('const credit=r=>')<app.indexOf('render();execute(\'suite\')'));
   assert.doesNotMatch(app,/const isCredit=isCredit\(run\)/);
-  assert.match(app,/function runRow\(run\).*__payflowIsCredit\(run\)/s);
+  assert.doesNotMatch(app,/const isCredit=isCreditRun=isCredit\(run\)/);
+  assert.match(app,/function runRow\(run\).*isCredit\(run\)/s);
   assert.match(app,/filterHistory\(runs,activeFilters\(\)\)/);
   assert.match(app,/function renderDetail\(\)/);
   assert.match(app,/run\.checks\.map/);
